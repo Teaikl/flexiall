@@ -6,6 +6,13 @@ Registro rápido de comidas (🥦 nutritiva, 🍫 disfrute, 🥦🍫 nutritiva +
 
 **Abrir la app:** https://teaikl.github.io/flexiall/
 
+## Cómo nace FlexiAll
+Hola, soy Marie. Hace algunos años empecé a tener síntomas que no parecían tener ninguna explicación, hasta que un día llegó el diagnóstico: SOMP. Ahí empezó mi proceso para volver a encontrarme, descubrirme y conocerme, y para ocuparme de mi cuerpo de manera integral.
+
+Dentro de un programa exclusivo para SOMP, de la mano de Juani Ernst, licenciada en nutrición, nació esta idea: tener más noción de lo que comemos y relacionarnos con la comida desde un lugar saludable. Para no dejar de ver la película completa, y entender que un disfrute no nos quita todo lo positivo que venimos haciendo.
+
+Por eso hice esta aplicación, y elijo compartirla con todo aquel que la necesite. Con cariño, Marie.
+
 ## Instalar en el celular
 - **Android:** abrí el link en Chrome → menú ⋮ → "Instalar app".
 - **iPhone:** abrí el link en Safari → Compartir → "Agregar a inicio".
