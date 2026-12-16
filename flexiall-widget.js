@@ -1,18 +1,14 @@
 // FlexiAll – widget para Scriptable (iPhone)
 // • Detecta solo el día y la comida según la hora, igual que la app.
-// • Tocar 🥦 / 🍫 / 🥦🍫 o una pista (S I H P) GUARDA la selección en el widget, sin abrir FlexiAll.
-//   (iOS abre Scriptable un instante para guardar; volvé al inicio y listo).
-// • Tocar de nuevo una opción marcada la desmarca.
-// • "Abrir app" abre FlexiAll y le pasa todo lo guardado en el widget.
+// • Tocar 🥦 / 🍫 / 🥦🍫 o una pista (S I H P) abre FlexiAll en la comida que toca,
+//   con esa opción ya marcada y guardada.
+// • "Abrir app" abre FlexiAll directo en la comida que hay que completar.
 // By Marcapde
 
 const APP = "https://teaikl.github.io/flexiall/";
-const ARCHIVO = "flexiall-widget-datos.json";
-const DIAS_A_ENVIAR = 14;
 
 const MEALS = { des: "Desayuno", alm: "Almuerzo", mer: "Merienda", cena: "Cena" };
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const TIPOS = { v: "🥦 Nutritiva", c: "🍫 Disfrute", vc: "🥦🍫 + dulce" };
 const PNOM = { S: "Salteada", I: "Incompleta", H: "Hambre", P: "Picoteo" };
 const C = (l, d) => Color.dynamic(new Color(l), new Color(d));
 
@@ -38,64 +34,8 @@ const pad = n => String(n).padStart(2, "0");
 const claveFecha = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const hoy = claveFecha(ahora);
 
-// ---------- datos guardados en el celular ----------
-const fm = FileManager.local();
-const ruta = fm.joinPath(fm.documentsDirectory(), ARCHIVO);
-function leer() {
-  try { return fm.fileExists(ruta) ? JSON.parse(fm.readString(ruta)) : {}; } catch (e) { return {}; }
-}
-function guardar(d) {
-  // conserva solo los últimos 30 días
-  const limite = new Date(ahora); limite.setDate(limite.getDate() - 30);
-  const lk = claveFecha(limite);
-  for (const k of Object.keys(d)) if (k < lk) delete d[k];
-  fm.writeString(ruta, JSON.stringify(d));
-}
-let datos = leer();
-
-// ---------- si se tocó un botón del widget: guardar ----------
-const q = (args && args.queryParameters) || {};
-if (q.a) {
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(q.d || "") ? q.d : hoy;
-  const m = MEALS[q.m] ? q.m : comidaActual;
-  datos[d] = datos[d] || {};
-  const e = datos[d][m] || { t: "", p: "" };
-  let aviso = "";
-  if (q.a === "t" && TIPOS[q.v]) {
-    e.t = e.t === q.v ? "" : q.v;
-    aviso = e.t ? TIPOS[e.t] : "Tipo borrado";
-  } else if (q.a === "p" && PNOM[q.v]) {
-    e.p = e.p.includes(q.v) ? e.p.replace(q.v, "") : e.p + q.v;
-    aviso = (e.p.includes(q.v) ? "Pista: " : "Pista quitada: ") + PNOM[q.v];
-  }
-  e.ts = Date.now();
-  datos[d][m] = e;
-  guardar(datos);
-
-  const n = new Notification();
-  n.title = `Guardado · ${MEALS[m]}`;
-  n.body = `${aviso}. Ya podés volver al inicio.`;
-  n.sound = null;
-  await n.schedule();
-  Script.complete();
-  return;
-}
-
-// ---------- links ----------
-const urlAccion = (a, v) =>
-  `scriptable:///run/${encodeURIComponent(Script.name())}?a=${a}&v=${v}&m=${comidaActual}&d=${hoy}`;
-
-function urlApp() {
-  const desde = new Date(ahora); desde.setDate(desde.getDate() - DIAS_A_ENVIAR);
-  const dk = claveFecha(desde);
-  const envio = {};
-  for (const [k, v] of Object.entries(datos)) if (k >= dk) envio[k] = v;
-  let u = `${APP}?m=${comidaActual}&d=${hoy}`;
-  if (Object.keys(envio).length) u += `&sync=${encodeURIComponent(JSON.stringify(envio))}`;
-  return u;
-}
-
-const actual = (datos[hoy] && datos[hoy][comidaActual]) || { t: "", p: "" };
+// ---------- links: siempre abren la app en la comida actual ----------
+const link = extra => `${APP}?m=${comidaActual}&d=${hoy}${extra || ""}`;
 
 // ---------- widget ----------
 const familia = config.widgetFamily || "medium";
@@ -111,7 +51,7 @@ w.setPadding(12, 14, 12, 14);
 if (familia === "small") {
   chico();
 } else {
-  w.url = urlApp();
+  w.url = link();
   encabezado();
   w.addSpacer(grande ? 14 : 8);
 
@@ -171,7 +111,7 @@ function encabezado() {
 
   head.addSpacer();
   const ab = head.addStack();
-  ab.url = urlApp();
+  ab.url = link();
   ab.borderColor = VIOLETA;
   ab.borderWidth = 1.5;
   ab.cornerRadius = 12;
@@ -183,7 +123,7 @@ function encabezado() {
 }
 
 function tipo(parent, codigo, emoji, texto, color, suave, alto) {
-  const on = actual.t === codigo;
+  const on = false;
   const s = parent.addStack();
   s.layoutVertically();
   s.centerAlignContent();
@@ -192,7 +132,7 @@ function tipo(parent, codigo, emoji, texto, color, suave, alto) {
   s.borderColor = color;
   s.borderWidth = on ? 2 : 1;
   s.cornerRadius = 14;
-  s.url = urlAccion("t", codigo);
+  s.url = link(`&t=${codigo}`);
 
   const r1 = s.addStack();
   r1.addSpacer();
@@ -202,7 +142,7 @@ function tipo(parent, codigo, emoji, texto, color, suave, alto) {
 
   const r2 = s.addStack();
   r2.addSpacer();
-  const t = r2.addText(on ? `✓ ${texto}` : texto);
+  const t = r2.addText(texto);
   t.font = Font.semiboldRoundedSystemFont(alto > 60 ? 13 : 11);
   t.textColor = on ? SOBRE_COLOR : color;
   t.lineLimit = 1;
@@ -211,7 +151,7 @@ function tipo(parent, codigo, emoji, texto, color, suave, alto) {
 }
 
 function pista(parent, letra, nombre, alto) {
-  const on = (actual.p || "").includes(letra);
+  const on = false;
   const s = parent.addStack();
   s.size = new Size(70, alto);
   s.centerAlignContent();
@@ -219,7 +159,7 @@ function pista(parent, letra, nombre, alto) {
   s.borderColor = VIOLETA;
   s.borderWidth = 1;
   s.cornerRadius = alto / 2.4;
-  s.url = urlAccion("p", letra);
+  s.url = link(`&p=${letra}`);
   s.setPadding(0, 6, 0, 6);
   if (alto > 40) s.layoutVertically();
 
@@ -252,8 +192,8 @@ function pista(parent, letra, nombre, alto) {
 }
 
 function chico() {
-  // El tamaño chico de iOS admite un solo toque: abre la app con lo guardado
-  w.url = urlApp();
+  // El tamaño chico de iOS admite un solo toque: abre la app en la comida actual
+  w.url = link();
   const marca = w.addText("FLEXIALL");
   marca.font = Font.heavySystemFont(10);
   marca.textColor = VIOLETA;
@@ -267,7 +207,7 @@ function chico() {
   d.font = Font.systemFont(13);
   d.textColor = GRIS;
   w.addSpacer();
-  const e = w.addText(actual.t ? TIPOS[actual.t].split(" ")[0] + (actual.p ? "  " + actual.p : "") : "🥦 🍫");
+  const e = w.addText("🥦 🍫");
   e.font = Font.systemFont(26);
   e.lineLimit = 1;
   e.minimumScaleFactor = 0.6;
@@ -283,11 +223,10 @@ function chico() {
   bt.textColor = VIOLETA;
 }
 
-// Se actualiza seguido para mostrar lo marcado y cambiar de comida sola
-const proximo = new Date(ahora.getTime() + 5 * 60 * 1000);
+// Cambia de comida sola: se actualiza al próximo cambio de franja
 const corte = new Date(ahora);
 corte.setHours(h < 11 ? 11 : h < 16 ? 16 : h < 20 ? 20 : 24, 0, 5, 0);
-w.refreshAfterDate = proximo < corte ? proximo : corte;
+w.refreshAfterDate = corte;
 
 if (config.runsInWidget) {
   Script.setWidget(w);

@@ -23,9 +23,9 @@ Por eso hice esta aplicación, y elijo compartirla con todo aquel que la necesit
 3. En la pantalla de inicio: mantené apretado → Editar → Agregar widget → Scriptable → tamaño mediano.
 4. Mantené apretado el widget → Editar widget → Script: `FlexiAll`.
 El widget detecta el día y la comida según la hora.
-- Tocar 🥦 / 🍫 / 🥦🍫 o una pista (S, I, H, P) **guarda la selección en el widget** sin abrir FlexiAll (iOS abre Scriptable un instante; volvé al inicio). Tocar de nuevo una opción marcada la desmarca.
-- **Abrir app** abre FlexiAll y le pasa todo lo guardado en el widget (últimos 14 días).
+- Tocar 🥦 / 🍫 / 🥦🍫 o una pista (S, I, H, P) abre FlexiAll en la comida que toca, con esa opción ya marcada y guardada.
+- **Abrir app** abre FlexiAll directo en la comida que hay que completar.
 
-> En iPhone, usá FlexiAll en Safari (no desde el ícono de inicio): iOS guarda por separado los datos de Safari y los del ícono, y el botón "Abrir app" abre Safari.
+> En iPhone, usá FlexiAll en Safari (no desde el ícono de inicio): iOS guarda por separado los datos de Safari y los del ícono, y el widget abre Safari.
 
 By Marcapde
