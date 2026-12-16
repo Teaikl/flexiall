@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlexiAll</title>
+<meta name="theme-color" content="#174f2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FlexiAll">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6faf4,#0d1a12);--card:light-dark(#fff,#15261b);--ink:light-dark(#13261a,#e8f2ea);--mute:light-dark(#5b6e60,#9db3a3);--green:light-dark(#1f6b3f,#5cc98a);--deep:light-dark(#174f2f,#0a2a17);--choc:light-dark(#6b3a22,#d79a76);--acc:#ff7a2f;--line:light-dark(#dbe7dd,#24392b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#eaf7ee;padding:22px 0 64px}
+header h1{font-size:clamp(30px,8vw,44px);font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+#sync{font-size:13px;opacity:.75;margin-top:10px}
+</style>
+<header><div class="wrap">
+  <h1>FlexiAll</h1>
+  <p>Una aplicación para ver la peli completa.</p>
+  <div id="sync">Guardado en este celular</div>
+</div></header>
+
+<style>
+#cap{margin-top:-48px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.days button{background:var(--card);border:2px solid transparent;border-radius:14px;padding:8px 0;min-height:56px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 6px #0002}
+.days b{font-weight:800;font-size:18px}.days small{font-size:12px;color:var(--mute)}
+.days .sel{border-color:var(--acc)}.days .today small{color:var(--acc);font-weight:600}
+.days .dot{width:6px;height:6px;border-radius:3px;background:var(--green);margin-top:2px;opacity:0}.days .has .dot{opacity:1}
+.meal{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;border:2px solid var(--line);transition:border-color .2s}
+.meal.now{border-color:var(--green)}
+.meal.flash{border-color:var(--acc)}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.mh h2{font-size:20px}.mh span{font-size:13px;color:var(--mute)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types button{border:2px solid var(--line);background:transparent;border-radius:14px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.types .e{font-size:26px;line-height:1}.types small{font-size:12px;color:var(--mute)}
+.types .on{background:var(--green);border-color:var(--green);color:#fff}.types .on small{color:#e6f6ec}
+.types [data-t=c].on{background:var(--choc);border-color:var(--choc)}
+.pis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.pis button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:4px 2px;min-height:48px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pis button b{font-weight:800;margin-right:4px}
+.pis .on{background:var(--acc);border-color:var(--acc);color:#1d0d02}
+.note{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:16px system-ui,sans-serif;padding:10px 12px;min-height:44px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;transition:transform .25s;z-index:5}
+#toast.show{transform:translate(-50%,0)}
+</style>
+<section id="cap" class="wrap">
+  <div class="days" id="days"></div>
+  <div id="meals"></div>
+</section>
+<div id="toast" role="status"></div>
+
+<style>
+.sec{margin-top:28px}
+.sec h2{font-size:26px;margin-bottom:12px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.wk button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px}
+.wk span{font-weight:600}
+.grid{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px;background:var(--card);padding:8px;border-radius:16px;border:1.5px solid var(--line)}
+.grid .h{text-align:center;font-weight:800;font-weight:700;font-size:14px;color:var(--mute);padding:4px 0}
+.grid .r{font-size:11px;font-weight:600;color:var(--mute);display:flex;align-items:center}
+.grid button{border:0;border-radius:10px;background:light-dark(#eef5ef,#1b3123);min-height:48px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;line-height:1.1}
+.grid button i{font-style:normal;font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.5px}
+.grid .td{outline:2px solid var(--acc)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.sum div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font-weight:800;font-size:28px}.sum small{color:var(--mute);font-size:13px}
+.pcount{margin-top:8px;font-size:14px;color:var(--mute)}
+</style>
+<section class="wrap sec">
+  <h2>Mi semana</h2>
+  <div class="wk"><button id="prev" aria-label="Semana anterior">‹</button><span id="wlabel"></span><button id="next" aria-label="Semana siguiente">›</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="sum" id="sum"></div>
+  <div class="pcount" id="pcount"></div>
+</section>
+
+<style>
+.q{display:block;margin-bottom:14px}
+.q span{display:block;font-weight:600;margin-bottom:6px}
+.q textarea{width:100%;min-height:72px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:10px 12px;resize:vertical}
+.quote{background:var(--green);color:#fff;border-radius:16px;padding:16px;font-weight:800;font-size:20px;font-weight:700;margin-bottom:16px}
+</style>
+<section class="wrap sec">
+  <h2>Mirá tu semana completa</h2>
+  <div class="quote">Una comida flexible no borra una semana de comidas ordenadas.</div>
+  <div id="refs"></div>
+</section>
+
+<style>
+details{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:28px 0 40px}
+summary{font-weight:600;min-height:28px;cursor:pointer}
+details ol{padding-left:20px}details li{margin-bottom:8px}
+.lg{display:grid;gap:6px;font-size:15px;margin-top:10px}
+</style>
+<style>
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.bk button,.bk label{flex:1 1 140px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:0 10px}
+.bk input{display:none}
+.bkn{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<section class="wrap sec">
+  <h2>Copia de seguridad</h2>
+  <p class="bkn" style="font-size:15px">Todo se guarda solo en este celular, sin internet ni cuentas. Si borrás la app o los datos del navegador, se pierde: bajá una copia de vez en cuando.</p>
+  <div class="bk">
+    <button id="exp">Descargar copia</button>
+    <label>Restaurar copia<input type="file" id="imp" accept="application/json,.json"></label>
+  </div>
+  <div class="bkn" id="bkinfo"></div>
+</section>
+<div class="wrap">
+<details>
+  <summary>Cómo se usa</summary>
+  <ol>
+    <li><b>Registrá.</b> Después de cada comida (o al final del día) tocá 🥦, 🍫 o 🥦🍫. No hace falta que sea exacto: más o menos alcanza.</li>
+    <li><b>Sumá pistas.</b> S salteada · I incompleta (faltó algo que sacie) · H llegué con mucha hambre · P picoteo o antojo después. Podés anotar por qué en la nota, así no te olvidás.</li>
+    <li><b>Mirá todo junto.</b> Al final de la semana mirá la grilla y respondé las preguntas.</li>
+  </ol>
+  <div class="lg">
+    <div>🥦 Comida nutritiva / equilibrada</div>
+    <div>🍫 Comida más disfrutable / placer: momentos especiales, disfrutá sin culpa escuchando tu cuerpo</div>
+    <div>🥦🍫 Comida nutritiva + algo dulce que te guste</div>
+  </div>
+</details>
+</div>
+<style>
+.xl{margin:0 0 8px}
+.xl button{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:16px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:18px 0 32px}
+</style>
+<section class="wrap xl">
+  <button id="csv">Descargar mis datos (CSV / Excel)</button>
+</section>
+<footer>By Marcapde</footer>
+
+<script>
+{
+const MEALS=[['des','Desayuno','DES'],['alm','Almuerzo','ALM'],['mer','Merienda','MER'],['cena','Cena','CENA']];
+const TYPES=[['v','🥦','Nutritiva'],['c','🍫','Disfrute'],['vc','🥦🍫','+ dulce']];
+const PIS=[['S','Salteada'],['I','Incompleta'],['H','Hambre'],['P','Picoteo']];
+const QS=[['r1','Cuando miro toda la semana, lo que más veo es…'],['r2','Lo que me salió bien y me ayudó fue…'],['r3','Una pequeña mejora para la próxima semana…'],['r4','Cuando me dio mucha hambre o ganas de picar, ¿qué había comido (o dejado de comer) antes?'],['r5','¿En qué momento del ciclo estoy? Otros datos para conocerme más']];
+const DL=['L','M','M','J','V','S','D'];
+const LS='flexali-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const nowMeal=()=>{const h=new Date().getHours();return h<11?'des':h<16?'alm':h<20?'mer':'cena'};
+
+let st={days:{},weeks:{}};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.days)st=s}catch(e){}
+const mirror=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+
+let sel=new Date();sel=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate());
+let wk=monday(sel);
+const timers={};
+
+const day=k=>st.days[k]||(st.days[k]={id:'d-'+k,m:{}});
+const meal=(k,m)=>{const d=day(k);return d.m[m]||(d.m[m]={t:'',p:[],n:''})};
+const hasData=k=>{const d=st.days[k];return d&&Object.values(d.m).some(x=>x.t||x.p.length||x.n)};
+
+function persist(){mirror()}
+const saveDay=k=>persist('d-'+k,st.days[k]);
+const saveWeek=w=>persist('w-'+w,st.weeks[w]);
+
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1300)}
+
+// ---- captura ----
+$('meals').innerHTML=MEALS.map(([m,l])=>`<div class="meal" id="m-${m}" data-m="${m}">
+<div class="mh"><h2>${l}</h2><span></span></div>
+<div class="types">${TYPES.map(([t,e,s])=>`<button data-t="${t}" aria-pressed="false"><span class="e">${e}</span><small>${s}</small></button>`).join('')}</div>
+<div class="pis">${PIS.map(([p,s])=>`<button data-p="${p}" aria-pressed="false"><b>${p}</b>${s}</button>`).join('')}</div>
+<input class="note" placeholder="Nota (opcional): qué comí, por qué…" aria-label="Nota de ${l}">
+</div>`).join('');
+
+function renderDays(){
+  const today=key(new Date());
+  $('days').innerHTML=DL.map((l,i)=>{const d=addD(monday(sel),i),k=key(d);
+    return `<button data-d="${k}" class="${k===key(sel)?'sel ':''}${k===today?'today ':''}${hasData(k)?'has':''}"><b>${l}</b><small>${k===today?'hoy':d.getDate()}</small><span class="dot"></span></button>`}).join('');
+}
+function renderMeals(){
+  const k=key(sel),isToday=k===key(new Date()),nm=nowMeal();
+  for(const [m] of MEALS){
+    const c=$('m-'+m),x=(st.days[k]&&st.days[k].m[m])||{t:'',p:[],n:''};
+    c.classList.toggle('now',isToday&&m===nm);
+    c.querySelector('.mh span').textContent=isToday&&m===nm?'ahora':'';
+    c.querySelectorAll('[data-t]').forEach(b=>{const on=b.dataset.t===x.t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    c.querySelectorAll('[data-p]').forEach(b=>{const on=x.p.includes(b.dataset.p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    const n=c.querySelector('.note');if(document.activeElement!==n)n.value=x.n||'';
+  }
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const [y,mo,d]=b.dataset.d.split('-').map(Number);sel=new Date(y,mo-1,d);renderAll()});
+$('meals').addEventListener('click',e=>{
+  const c=e.target.closest('.meal');if(!c)return;const m=c.dataset.m,k=key(sel);
+  const t=e.target.closest('[data-t]'),p=e.target.closest('[data-p]');
+  if(!t&&!p)return;
+  const x=meal(k,m);
+  if(t){x.t=x.t===t.dataset.t?'':t.dataset.t;toast(x.t?'Guardado':'Borrado')}
+  if(p){const v=p.dataset.p;x.p=x.p.includes(v)?x.p.filter(z=>z!==v):[...x.p,v];toast('Pista guardada')}
+  saveDay(k);renderAll();
+});
+$('meals').addEventListener('input',e=>{
+  if(!e.target.classList.contains('note'))return;
+  const m=e.target.closest('.meal').dataset.m,k=key(sel);meal(k,m).n=e.target.value;
+  clearTimeout(timers['n'+m]);timers['n'+m]=setTimeout(()=>{saveDay(k);renderDays()},600);
+});
+
+// ---- semana ----
+function renderWeek(){
+  const s=wk,e=addD(wk,6),f=d=>d.getDate()+'/'+(d.getMonth()+1);
+  $('wlabel').textContent=(key(s)===key(monday(new Date()))?'Esta semana · ':'')+f(s)+' – '+f(e);
+  const today=key(new Date());let h='<div></div>'+DL.map(l=>`<div class="h">${l}</div>`).join('');
+  const cnt={v:0,c:0,vc:0},pc={S:0,I:0,H:0,P:0};
+  for(const [m,,ab] of MEALS){
+    h+=`<div class="r">${ab}</div>`;
+    for(let i=0;i<7;i++){const k=key(addD(wk,i)),x=st.days[k]&&st.days[k].m[m];
+      const t=x&&x.t?TYPES.find(z=>z[0]===x.t)[1]:'',ps=x?x.p.join(''):'';
+      if(x&&x.t)cnt[x.t]++;if(x)x.p.forEach(p=>pc[p]++);
+      h+=`<button data-k="${k}" data-m="${m}" class="${k===today?'td':''}" aria-label="${ab} ${k}">${t}${ps?`<i>${esc(ps)}</i>`:''}</button>`}
+  }
+  $('grid').innerHTML=h;
+  $('sum').innerHTML=TYPES.map(([t,e,s])=>`<div><b>${cnt[t]}</b><small>${e} ${t==='vc'?'nutritiva + dulce':s.toLowerCase()}</small></div>`).join('');
+  const pl=PIS.filter(([p])=>pc[p]).map(([p,s])=>`${s}: ${pc[p]}`);
+  $('pcount').textContent=pl.length?'Pistas de la semana · '+pl.join(' · '):'Sin pistas anotadas esta semana.';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const [y,mo,d]=b.dataset.k.split('-').map(Number);sel=new Date(y,mo-1,d);renderAll();
+  const c=$('m-'+b.dataset.m);c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1200)});
+$('prev').onclick=()=>{wk=addD(wk,-7);renderWeek();renderRefs()};
+$('next').onclick=()=>{wk=addD(wk,7);renderWeek();renderRefs()};
+
+// ---- reflexión ----
+$('refs').innerHTML=QS.map(([id,q])=>`<label class="q"><span>${q}</span><textarea data-r="${id}"></textarea></label>`).join('');
+function renderRefs(){const w=st.weeks[key(wk)]||{};$('refs').querySelectorAll('textarea').forEach(t=>{if(document.activeElement!==t)t.value=w[t.dataset.r]||''})}
+$('refs').addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;const wkK=key(wk);const w=st.weeks[wkK]||(st.weeks[wkK]={id:'w-'+wkK});w[r]=e.target.value;
+  clearTimeout(timers.r);timers.r=setTimeout(()=>saveWeek(wkK),700)});
+
+function renderAll(){renderDays();renderMeals();renderWeek();renderRefs()}
+renderAll();
+$('sync').textContent='Guardado en este celular';
+
+// ---- guardado local + copia ----
+(async()=>{try{if(navigator.storage&&navigator.storage.persist){const p=await navigator.storage.persist();$('sync').textContent=p?'Guardado en este celular':'Guardado en este celular';}}catch(e){}})();
+$('exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'flexibilidad-alimentaria',v:1,exportado:new Date().toISOString(),datos:st},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flexibilidad-'+key(new Date())+'.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  try{localStorage.setItem(LS+'-bk',key(new Date()))}catch(e){}showBk();toast('Copia descargada');
+};
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());const d=o.datos||o;if(!d.days)throw 0;
+    Object.assign(st.days,d.days);Object.assign(st.weeks,d.weeks||{});mirror();renderAll();toast('Copia restaurada');
+  }catch(err){toast('Ese archivo no es una copia válida')}
+  e.target.value='';
+};
+function showBk(){let b='';try{b=localStorage.getItem(LS+'-bk')||''}catch(e){}$('bkinfo').textContent=b?'Última copia: '+b.split('-').reverse().join('/'):'Todavía no descargaste ninguna copia.'}
+showBk();
+// ---- CSV ----
+$('csv').onclick=()=>{
+  const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const TN={v:'🥦 Nutritiva',c:'🍫 Disfrute',vc:'🥦🍫 Nutritiva + dulce'};
+  const PN={S:'Salteada',I:'Incompleta',H:'Mucha hambre',P:'Picoteo/antojo'};
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Fecha','Día','Comida','Tipo','Pistas','Nota']];
+  for(const k of Object.keys(st.days).sort()){const [y,mo,d]=k.split('-').map(Number),dt=new Date(y,mo-1,d);
+    for(const [m,l] of MEALS){const x=st.days[k].m[m];if(!x||!(x.t||x.p.length||x.n))continue;
+      rows.push([d+'/'+mo+'/'+y,DN[dt.getDay()],l,TN[x.t]||'',x.p.map(p=>PN[p]).join(', '),x.n||''])}}
+  const wks=Object.keys(st.weeks).sort().filter(w=>QS.some(([r])=>st.weeks[w][r]));
+  if(wks.length){rows.push([]);rows.push(['Semana (lunes)','Pregunta','Respuesta']);
+    for(const w of wks)for(const [r,t] of QS)if(st.weeks[w][r])rows.push([w.split('-').reverse().join('/'),t,st.weeks[w][r]])}
+  if(rows.length<2){toast('Todavía no hay datos');return}
+  const csv='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='FlexiAll-'+key(new Date())+'.csv';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('CSV descargado');
+};
+// ---- desde widget o atajo: ?m=des|alm|mer|cena [&t=v|c|vc] [&p=SIHP] [&d=AAAA-MM-DD] ----
+{const u=new URLSearchParams(location.search),m=u.get('m'),t=u.get('t'),p=(u.get('p')||'').toUpperCase(),d=u.get('d');
+ if(m&&document.getElementById('m-'+m)){
+  if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){const [y,mo,dd]=d.split('-').map(Number);sel=new Date(y,mo-1,dd);wk=monday(sel)}
+  const k=key(sel);let did=false;
+  if(['v','c','vc'].includes(t)){meal(k,m).t=t;did=true}
+  for(const c of p)if('SIHP'.includes(c)&&!meal(k,m).p.includes(c)){meal(k,m).p.push(c);did=true}
+  if(did){saveDay(k);toast('Guardado desde el widget')}
+  renderAll();
+  const c=$('m-'+m);setTimeout(()=>{c.scrollIntoView({block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1500)},100);
+ }
+ if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}
+}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

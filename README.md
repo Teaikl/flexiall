@@ -1,0 +1,22 @@
+# FlexiAll
+
+Una aplicación para ver la peli completa.
+
+Registro rápido de comidas (🥦 nutritiva, 🍫 disfrute, 🥦🍫 nutritiva + dulce) con pistas y una mirada a la semana completa. Los datos de cada persona quedan guardados solo en su teléfono.
+
+**Abrir la app:** https://teaikl.github.io/flexiall/
+
+## Instalar en el celular
+- **Android:** abrí el link en Chrome → menú ⋮ → "Instalar app".
+- **iPhone:** abrí el link en Safari → Compartir → "Agregar a inicio".
+
+## Widget para iPhone (Scriptable)
+1. Instalá **Scriptable** desde la App Store.
+2. Abrí `flexiall-widget.js`, copiá todo el texto y pegalo en un script nuevo de Scriptable llamado `FlexiAll`.
+3. En la pantalla de inicio: mantené apretado → Editar → Agregar widget → Scriptable → tamaño mediano.
+4. Mantené apretado el widget → Editar widget → Script: `FlexiAll`.
+El widget detecta el día y la comida según la hora. Cada botón registra la comida y abre FlexiAll en Safari.
+
+> En iPhone, usá FlexiAll en Safari (no desde el ícono de inicio): iOS guarda por separado los datos de Safari y los del ícono, y el widget abre Safari.
+
+By Marcapde
