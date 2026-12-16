@@ -6,6 +6,9 @@
 // By Marcapde
 
 const APP = "https://teaikl.github.io/flexiall/";
+// "x-safari-" obliga a iOS (17 o más) a abrir el link en Safari,
+// aunque el navegador predeterminado sea otro.
+const APP_SAFARI = "x-safari-" + APP;
 
 const MEALS = { des: "Desayuno", alm: "Almuerzo", mer: "Merienda", cena: "Cena" };
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -35,7 +38,7 @@ const claveFecha = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.get
 const hoy = claveFecha(ahora);
 
 // ---------- links: siempre abren la app en la comida actual ----------
-const link = extra => `${APP}?m=${comidaActual}&d=${hoy}${extra || ""}`;
+const link = extra => `${APP_SAFARI}?m=${comidaActual}&d=${hoy}${extra || ""}`;
 
 // ---------- widget ----------
 const familia = config.widgetFamily || "medium";
